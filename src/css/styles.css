@@ -85,6 +85,9 @@
 button:active { opacity: 0.55; }
 
 html {
+  color-scheme: light;
+  color-scheme: only light;
+  background-color: var(--bg);
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
