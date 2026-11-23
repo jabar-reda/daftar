@@ -54,6 +54,21 @@
     return d.innerHTML.replace(/"/g, '&quot;');
   };
 
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // تمييز مطابقات البحث داخل نص مُهرَّب: نُهرّب كل جزء ثم نلف المطابقة فقط بـ <mark>
+  const highlightHtml = (text, query) => {
+    const raw = text ?? '';
+    const q = (query || '').trim();
+    if (!q) return escapeHtml(raw);
+    const parts = raw.split(new RegExp(`(${escapeRegExp(q)})`, 'gi'));
+    return parts.map((part, i) =>
+      i % 2 === 1
+        ? `<mark class="match">${escapeHtml(part)}</mark>`
+        : escapeHtml(part)
+    ).join('');
+  };
+
   // تفريغ النص ثم ملؤه يعيد تشغيل إعلان aria-live للقارئات الشاشية
   const announce = (msg) => {
     announcer.textContent = '';
@@ -145,8 +160,8 @@
 
     return `
       <article class="entry" data-id="${note.id}">
-        ${hasTitle ? `<h2 class="entry-title">${escapeHtml(note.title)}</h2>` : ''}
-        <p class="entry-body">${escapeHtml(note.body || '')}</p>
+        ${hasTitle ? `<h2 class="entry-title">${highlightHtml(note.title, searchQuery)}</h2>` : ''}
+        <p class="entry-body">${highlightHtml(note.body || '', searchQuery)}</p>
         <div class="entry-meta">
           <time class="entry-date" datetime="${note.createdAt}">${formatDate(note.createdAt)}</time>
         </div>

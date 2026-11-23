@@ -84,14 +84,20 @@
 
 button:active { opacity: 0.55; }
 
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--font-body);
   background: var(--bg);
   color: var(--ink);
-  min-height: 100vh;
+  min-height: 100dvh;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 /* حبيبات ورق خفيفة جداً */
@@ -117,7 +123,7 @@ body::before {
   z-index: 1;
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 3rem 1.5rem 6rem;
+  padding: clamp(1.5rem, 5vw, 3rem) max(1rem, env(safe-area-inset-right)) max(4rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
 /* الترويسة */
@@ -125,6 +131,7 @@ body::before {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 1rem;
   padding-bottom: 1.5rem;
   margin-bottom: 2.5rem;
@@ -133,13 +140,17 @@ body::before {
 
 .wordmark {
   font-family: var(--font-display);
-  font-size: 2.5rem;
+  font-size: clamp(1.85rem, 6vw, 2.5rem);
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.15;
   color: var(--ink);
 }
 
-.search { flex-shrink: 0; }
+.search {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+}
 
 .search input {
   width: 110px;
@@ -157,7 +168,7 @@ body::before {
 
 .search input:focus {
   outline: none;
-  width: 200px;
+  width: min(200px, 55vw);
   border-bottom-color: var(--accent);
 }
 
@@ -223,6 +234,9 @@ body::before {
 }
 
 .btn-add {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   background: transparent;
   border: none;
   padding: 0.35rem 0;
@@ -257,6 +271,7 @@ body::before {
   margin-bottom: 0.35rem;
   /* يحجز مساحة أزرار الإجراءات المطلقة الموضع (32px + الفجوة) حتى لا تتراكب مع العنوان */
   padding-inline-end: 5rem;
+  overflow-wrap: anywhere;
 }
 
 .entry-body {
@@ -265,7 +280,16 @@ body::before {
   line-height: 1.85;
   color: var(--ink-soft);
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* تمييز مطابقات البحث بنفس لون تحديد النص */
+.entry-title .match,
+.entry-body .match {
+  background: color-mix(in srgb, var(--accent) 65%, var(--bg-lift));
+  color: var(--bg-lift);
+  padding-inline: 0.1em;
+  border-radius: 2px;
 }
 
 .entry-meta { margin-top: 0.75rem; }
@@ -346,6 +370,9 @@ body::before {
 }
 
 .btn-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   background: transparent;
   border: none;
   padding: 0.25rem 0;
@@ -368,8 +395,12 @@ body::before {
   position: fixed;
   inset: 0;
   margin: auto;
+  max-height: 85dvh;
   height: fit-content;
+  overflow-y: auto;
 }
+
+body:has(dialog[open]) { overflow: hidden; }
 
 .confirm {
   border: 1px solid var(--rule);
@@ -414,7 +445,7 @@ body::before {
   font-family: var(--font-display);
   font-size: 2.25rem;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.15;
 }
 
 .popup-title {
@@ -466,6 +497,9 @@ body::before {
 }
 
 .btn-start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   background: transparent;
   border: none;
   padding: 0.35rem 0;
@@ -478,6 +512,9 @@ body::before {
 }
 
 .btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   background: transparent;
   border: none;
   padding: 0.35rem 0;
@@ -560,13 +597,14 @@ body::before {
 
 /* لون تحديد النص من هوية دفتر بدل الأزرق الافتراضي */
 ::selection {
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent) 65%, var(--bg-lift));
   color: var(--bg-lift);
 }
 
 /* تذييل الصفحة: إصدار بسيط ورابط GitHub بهوية هادئة */
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -581,7 +619,13 @@ body::before {
   letter-spacing: 0.02em;
 }
 
-.site-github {
+.site-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.site-social {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -590,7 +634,7 @@ body::before {
   transition: color 0.2s, opacity 0.2s;
 }
 
-.site-github:hover {
+.site-social:hover {
   color: var(--accent);
 }
 
@@ -604,15 +648,23 @@ body::before {
   border: 0;
 }
 
+@media (hover: none) {
+  .entry-actions { opacity: 1; }
+}
+
 @media (max-width: 520px) {
-  .ledger { padding: 2rem 1rem 4rem; }
-  .wordmark { font-size: 2rem; }
   .masthead { margin-bottom: 1.75rem; }
   .composer { padding: 1rem 1.1rem; }
   .entry-title {
     padding-inline-end: 4.5rem; /* نفس حجز مساحة الأزرار، بمقاس مضغوط للجوال */
   }
-  .entry-actions { opacity: 1; }
   .search input { width: 80px; }
-  .search input:focus { width: 130px; }
+  .search input:focus { width: min(140px, 48vw); }
+}
+
+@media (max-width: 340px) {
+  .masthead { flex-direction: column; align-items: stretch; }
+  .search input, .search input:focus { width: 100%; }
+  .entry-title { padding-inline-end: 0; }
+  .entry-actions { position: static; margin-bottom: 0.5rem; justify-content: flex-end; }
 }
