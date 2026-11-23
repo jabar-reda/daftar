@@ -34,6 +34,7 @@
   const composerTitle = document.getElementById('composer-title');
   const composerBody = document.getElementById('composer-body');
   const searchInput = document.getElementById('search');
+  const searchClear = document.getElementById('search-clear');
   const announcer = document.getElementById('announcer');
   const confirmDialog = document.getElementById('confirm-dialog');
   const confirmDeleteBtn = document.getElementById('confirm-delete');
@@ -166,8 +167,8 @@
           <time class="entry-date" datetime="${note.createdAt}">${formatDate(note.createdAt)}</time>
         </div>
         <div class="entry-actions">
-          <button type="button" class="act-edit" aria-label="تعديل الملاحظة" title="تعديل">✎</button>
-          <button type="button" class="act-delete" aria-label="حذف الملاحظة" title="حذف">✕</button>
+          <button type="button" class="act-edit" aria-label="تعديل الملاحظة" title="تعديل"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L5 14l-4 1 1-4z"/></svg></button>
+          <button type="button" class="act-delete" aria-label="حذف الملاحظة" title="حذف"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg></button>
         </div>
       </article>`;
   };
@@ -335,6 +336,7 @@
     if (searchQuery) {
       searchInput.value = '';
       searchQuery = '';
+      searchClear.hidden = true;
     }
 
     render();
@@ -355,12 +357,22 @@
 
   let searchTimer;
   searchInput.addEventListener('input', (e) => {
+    searchClear.hidden = !e.target.value;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       searchQuery = e.target.value;
       editingId = null;
       render();
     }, SEARCH_DEBOUNCE_MS);
+  });
+
+  searchClear.addEventListener('click', () => {
+    clearTimeout(searchTimer);
+    searchInput.value = '';
+    searchClear.hidden = true;
+    searchQuery = '';
+    editingId = null;
+    render();
   });
 
   load();

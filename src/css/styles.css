@@ -150,6 +150,9 @@ body::before {
 }
 
 .search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 1;
   min-width: 0;
   max-width: 100%;
@@ -173,6 +176,35 @@ body::before {
   outline: none;
   width: min(200px, 55vw);
   border-bottom-color: var(--accent);
+}
+
+.search:has(.search-clear:not([hidden])) input {
+  padding-inline-end: 1.5rem;
+}
+
+.search-clear {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: color 0.2s, opacity 0.2s;
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.search-clear:hover {
+  color: var(--accent);
 }
 
 /* المُحرِّر */
@@ -292,7 +324,7 @@ body::before {
   background: color-mix(in srgb, var(--accent) 65%, var(--bg-lift));
   color: var(--bg-lift);
   padding-inline: 0.1em;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .entry-meta { margin-top: 0.75rem; }
@@ -323,7 +355,6 @@ body::before {
   background: transparent;
   border: none;
   color: var(--ink-faint);
-  font-size: 1rem;
   cursor: pointer;
   border-radius: 50%;
   transition: background 0.2s, color 0.2s;
