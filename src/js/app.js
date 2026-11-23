@@ -22,6 +22,7 @@
   const STORAGE_KEY = 'daftar_v1';
   /* مفتاح منفصل عن الملاحظات: عَلَم رؤية نافذة الترحيب */
   const POPUP_SEEN_KEY = 'daftar_seen_v1';
+  const THEME_KEY = 'daftar_theme_v1';
   const SEARCH_DEBOUNCE_MS = 150;
   /* يجب أن يطابق مدة حركة is-leaving في styles.css وإلا تُحذف الملاحظة قبل أن تختفي */
   const DELETE_ANIMATION_MS = 200;
@@ -35,6 +36,47 @@
   const composerBody = document.getElementById('composer-body');
   const searchInput = document.getElementById('search');
   const searchClear = document.getElementById('search-clear');
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+  const getStoredTheme = () => {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      return t === 'dark' || t === 'light' ? t : null;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const getPreferredTheme = () => {
+    const stored = getStoredTheme();
+    if (stored) return stored;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  };
+
+  const applyTheme = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    if (themeColorMeta) {
+      themeColorMeta.content = theme === 'dark' ? '#1e1e1b' : '#e4e2da';
+    }
+    const isDark = theme === 'dark';
+    themeToggle.setAttribute('aria-label', isDark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
+    themeToggle.setAttribute('title', isDark ? 'الوضع الفاتح' : 'الوضع الداكن');
+  };
+
+  applyTheme(getPreferredTheme());
+
+  themeToggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (getStoredTheme()) return;
+    applyTheme(e.matches ? 'dark' : 'light');
+  });
+
   const announcer = document.getElementById('announcer');
   const confirmDialog = document.getElementById('confirm-dialog');
   const confirmDeleteBtn = document.getElementById('confirm-delete');

@@ -1,8 +1,8 @@
 # دفتر — Daftar
 
-![الرخصة MIT](https://img.shields.io/badge/license-MIT-6b2525)
-![بلا بناء](https://img.shields.io/badge/no%20build-HTML%20%2B%20CSS%20%2B%20JS-6b2525)
-![تخزين محلي](https://img.shields.io/badge/storage-localStorage-6b2525)
+![الرخصة MIT](https://img.shields.io/badge/license-MIT-7a2222)
+![بلا بناء](https://img.shields.io/badge/no%20build-HTML%20%2B%20CSS%20%2B%20JS-7a2222)
+![تخزين محلي](https://img.shields.io/badge/storage-localStorage-7a2222)
 
 [جرّب دفتر الآن](https://jabar-reda.github.io/daftar/)
 

@@ -21,7 +21,7 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 ICON_SIZE = 1024
 SPLASH_SIZE = 2732
 SPLASH_MARK_SIZE = 800
-STONE = (0xE1, 0xE0, 0xD9)  # نفس خلفية الشاشة في apk.yml
+STONE = (0xE4, 0xE2, 0xDA)  # نفس خلفية الشاشة في apk.yml
 
 
 def render_svg(size):

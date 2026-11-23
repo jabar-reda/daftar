@@ -49,7 +49,7 @@ jobs:
 
       - name: توليد أيقونات أندرويد من الهوية
         working-directory: apk
-        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#6b2525' --iconBackgroundColorDark '#6b2525' --splashBackgroundColor '#e1e0d9' --splashBackgroundColorDark '#e1e0d9'
+        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#7a2222' --iconBackgroundColorDark '#7a2222' --splashBackgroundColor '#e4e2da' --splashBackgroundColorDark '#e4e2da'
 
       - name: مفتاح التوقيع (محفوظ أو جديد)
         run: |

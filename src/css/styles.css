@@ -66,14 +66,16 @@
 
 :root {
   /* ورق رمادي حجري بدل الكريمي الدافئ لتفريق الهوية عن قوالب الذكاء الاصطناعي الشائعة */
-  --bg: #e1e0d9;
-  --bg-lift: #e8e7e0;
-  --ink: #1a1b16;
-  --ink-soft: #52534a;
-  --ink-faint: #8a8b80;
-  --rule: #c6c5be;
-  --accent: #6b2525;
-  --accent-wash: #ede0da;
+  --bg: #e4e2da;
+  --bg-lift: #f2f1eb;
+  --ink: #181915;
+  --ink-soft: #474840;
+  --ink-faint: #6e7065;
+  --rule: #c9c7be;
+  --accent: #7a2222;
+  --accent-wash: #f0deda;
+  --backdrop: rgba(24, 25, 21, 0.4);
+  --selection-fg: #f2f1eb;
   --font-display: 'Aref Ruqaa', 'Amiri', serif;
   --font-body: 'Amiri', 'Noto Naskh Arabic', serif;
   --max-width: 640px;
@@ -86,10 +88,23 @@ button:active { opacity: 0.55; }
 
 html {
   color-scheme: light;
-  color-scheme: only light;
   background-color: var(--bg);
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1e1e1b;
+  --bg-lift: #282824;
+  --ink: #eceae2;
+  --ink-soft: #c2c0b6;
+  --ink-faint: #94938a;
+  --rule: #3a3a34;
+  --accent: #d46a6a;
+  --accent-wash: #3d2626;
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --selection-fg: #eceae2;
 }
 
 body {
@@ -207,6 +222,38 @@ body::before {
   color: var(--accent);
 }
 
+.masthead-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.theme-toggle .icon-sun { display: none; }
+html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
 /* المُحرِّر */
 .composer {
   position: relative;
@@ -322,7 +369,7 @@ body::before {
 .entry-title .match,
 .entry-body .match {
   background: color-mix(in srgb, var(--accent) 65%, var(--bg-lift));
-  color: var(--bg-lift);
+  color: var(--selection-fg);
   padding-inline: 0.1em;
   border-radius: 0;
 }
@@ -446,7 +493,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 .confirm::backdrop {
-  background: rgba(26, 27, 22, 0.4);
+  background: var(--backdrop);
 }
 
 .confirm[open] { animation: rise 0.25s ease-out; }
@@ -473,7 +520,7 @@ body:has(dialog[open]) { overflow: hidden; }
   animation: rise 0.25s ease-out;
 }
 
-.popup::backdrop { background: rgba(26, 27, 22, 0.4); }
+.popup::backdrop { background: var(--backdrop); }
 
 .popup-wordmark {
   font-family: var(--font-display);
@@ -632,7 +679,7 @@ body:has(dialog[open]) { overflow: hidden; }
 /* لون تحديد النص من هوية دفتر بدل الأزرق الافتراضي */
 ::selection {
   background: color-mix(in srgb, var(--accent) 65%, var(--bg-lift));
-  color: var(--bg-lift);
+  color: var(--selection-fg);
 }
 
 /* تذييل الصفحة: إصدار بسيط ورابط GitHub بهوية هادئة */
@@ -698,6 +745,8 @@ body:has(dialog[open]) { overflow: hidden; }
 
 @media (max-width: 340px) {
   .masthead { flex-direction: column; align-items: stretch; }
+  .masthead-tools { width: 100%; }
+  .search { flex: 1; }
   .search input, .search input:focus { width: 100%; }
   .entry-title { padding-inline-end: 0; }
   .entry-actions { position: static; margin-bottom: 0.5rem; justify-content: flex-end; }
