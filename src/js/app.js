@@ -27,6 +27,8 @@
   const ANNOUNCE_CLEAR_MS = 60;
   const HOUR_MS = 3600000;
   const DAY_MS = 86400000;
+  /* سقف يمنع تضخم localStorage؛ قيمة واحدة تُطبَّق على حقلَي الإضافة والتعديل */
+  const MAX_BODY_LENGTH = 5000;
 
   /* مدة الحركة تُقرأ من التوكن في styles.css ليكون هو المصدر الوحيد */
   const cssTimeMs = (name) => {
@@ -212,7 +214,7 @@
         <article class="entry editing" data-id="${note.id}">
           <form class="entry-form" data-id="${note.id}">
             <input type="text" class="edit-title" value="${escapeHtml(note.title || '')}" placeholder="العنوان" maxlength="80" aria-label="العنوان">
-            <textarea class="edit-body" placeholder="المحتوى" aria-label="المحتوى">${escapeHtml(note.body || '')}</textarea>
+            <textarea class="edit-body" placeholder="المحتوى" aria-label="المحتوى" maxlength="${MAX_BODY_LENGTH}">${escapeHtml(note.body || '')}</textarea>
             <div class="entry-form-actions">
               <button type="button" class="btn-text cancel">إلغاء</button>
               <button type="submit" class="btn-text save">حفظ</button>
@@ -452,6 +454,8 @@
     editingId = null;
     render();
   });
+
+  composerBody.maxLength = MAX_BODY_LENGTH;
 
   load();
   render();
