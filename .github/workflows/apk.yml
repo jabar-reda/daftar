@@ -1,6 +1,7 @@
 name: بناء APK
 
 # يدوي فقط: زر Run workflow في تبويب Actions
+# إصدار تجريبي: الناتج الوحيد ARTIFACT، بلا GitHub Release ولا نشر
 on:
   workflow_dispatch:
     inputs:
@@ -9,9 +10,9 @@ on:
         required: false
         default: ''
       version_name:
-        description: اسم إصدار APK (مثل 0.0.1)
+        description: اسم إصدار APK (مثل 0.0.2)
         required: false
-        default: '0.0.1'
+        default: '0.0.2'
 
 jobs:
   build-apk:
