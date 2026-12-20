@@ -145,8 +145,10 @@
   const save = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      return true;
     } catch (e) {
       announce('تعذّر الحفظ؛ قد يكون التخزين ممتلئاً أو مُعطَّلاً');
+      return false;
     }
   };
 
@@ -156,6 +158,7 @@
     if (typeof n.id !== 'string' || !/^[a-z0-9]+$/.test(n.id)) return false;
     if (typeof n.title !== 'string' || typeof n.body !== 'string') return false;
     if (!n.title && !n.body) return false;
+    if (typeof n.createdAt !== 'string' || !n.createdAt.trim()) return false;
     return !Number.isNaN(new Date(n.createdAt).getTime());
   };
 
@@ -223,7 +226,7 @@
         ${hasTitle ? `<h2 class="entry-title">${highlightHtml(note.title, searchQuery)}</h2>` : ''}
         <p class="entry-body">${highlightHtml(note.body || '', searchQuery)}</p>
         <div class="entry-meta">
-          <time class="entry-date" datetime="${note.createdAt}">${formatDate(note.createdAt)}</time>
+          <time class="entry-date" datetime="${escapeHtml(note.createdAt)}">${formatDate(note.createdAt)}</time>
         </div>
         <div class="entry-actions">
           <button type="button" class="act-edit" aria-label="تعديل الملاحظة" title="تعديل"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.7 1.3a1 1 0 0 1 1.4 0l1.6 1.6a1 1 0 0 1 0 1.4L5 14l-4 1 1-4z"/></svg></button>
@@ -273,9 +276,14 @@
     }
     const idx = notes.findIndex(n => n.id === id);
     if (idx !== -1) {
+      const previous = { title: notes[idx].title, body: notes[idx].body };
       notes[idx].title = newTitle;
       notes[idx].body = newBody;
-      save();
+      if (!save()) {
+        Object.assign(notes[idx], previous);
+        announce('تعذّر الحفظ؛ لم تُحفظ التعديلات');
+        return;
+      }
     }
     editingId = null;
     render();
@@ -323,8 +331,15 @@
       const removedIdx = sorted.findIndex(n => n.id === id);
       const nextFocusId = sorted[removedIdx + 1]?.id || sorted[removedIdx - 1]?.id || null;
 
+      const storedIdx = notes.findIndex(n => n.id === id);
+      const removed = notes[storedIdx];
       notes = notes.filter(n => n.id !== id);
-      save();
+      if (!save()) {
+        if (removed) notes.splice(storedIdx, 0, removed);
+        entryEl.classList.remove('is-leaving');
+        announce('تعذّر الحفظ؛ لم تُحذف الملاحظة');
+        return;
+      }
       render();
       const nextFocusBtn = nextFocusId ? entriesEl.querySelector(`.entry[data-id="${nextFocusId}"] .act-edit`) : null;
       if (nextFocusBtn) {
@@ -385,7 +400,11 @@
       createdAt: new Date().toISOString()
     };
     notes.push(note);
-    save();
+    if (!save()) {
+      notes.pop();
+      announce('تعذّر الحفظ؛ لم تُضف الملاحظة');
+      return;
+    }
 
     composerTitle.value = '';
     composerBody.value = '';
