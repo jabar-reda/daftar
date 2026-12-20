@@ -101,11 +101,11 @@
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-  // innerHTML لا يهرّب علامات الاقتباس، وهي خطرة داخل value="..." في نموذج التعديل
+  // عنصر واحد مُعاد استخدامه، وinnerHTML لا يهرّب الاقتباسات الخطر داخل value="..."
+  const escapeHost = document.createElement('div');
   const escapeHtml = (s) => {
-    const d = document.createElement('div');
-    d.textContent = s ?? '';
-    return d.innerHTML.replace(/"/g, '&quot;');
+    escapeHost.textContent = s ?? '';
+    return escapeHost.innerHTML.replace(/"/g, '&quot;');
   };
 
   const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -129,15 +129,17 @@
     setTimeout(() => { announcer.textContent = msg; }, ANNOUNCE_CLEAR_MS);
   };
 
+  // منسّقان مُنشآن مرة واحدة بدل منسّق جديد لكل ملاحظة في كل رسم
+  const DATE_FORMATTERS = {
+    sameYear: new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }),
+    otherYear: new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+  };
+
   const formatDate = (iso) => {
     const d = new Date(iso);
     const now = new Date();
     const sameYear = d.getFullYear() === now.getFullYear();
-    return new Intl.DateTimeFormat('ar-EG', {
-      day: 'numeric',
-      month: 'long',
-      ...(sameYear ? {} : { year: 'numeric' })
-    }).format(d);
+    return (sameYear ? DATE_FORMATTERS.sameYear : DATE_FORMATTERS.otherYear).format(d);
   };
 
   const save = () => {
