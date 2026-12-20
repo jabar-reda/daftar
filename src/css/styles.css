@@ -74,6 +74,8 @@
   --rule: #c9c7be;
   --accent: #7a2222;
   --accent-wash: #f0deda;
+  /* مدة خروج الملاحظة؛ يقرأها app.js لضبط انتظار الحذف */
+  --delete-duration: 200ms;
   --backdrop: rgba(24, 25, 21, 0.4);
   --selection-fg: #f2f1eb;
   --font-display: 'Aref Ruqaa', 'Amiri', serif;
@@ -662,7 +664,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 .entry.is-new { animation: rise 0.4s ease-out; }
-.entry.is-leaving { animation: fade 0.2s ease-in forwards; }
+.entry.is-leaving { animation: fade var(--delete-duration) ease-in forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

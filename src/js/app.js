@@ -24,12 +24,21 @@
   const POPUP_SEEN_KEY = 'daftar_seen_v1';
   const THEME_KEY = 'daftar_theme_v1';
   const SEARCH_DEBOUNCE_MS = 150;
-  /* يجب أن يطابق مدة حركة is-leaving في styles.css وإلا تُحذف الملاحظة قبل أن تختفي */
-  const DELETE_ANIMATION_MS = 200;
   const ANNOUNCE_CLEAR_MS = 60;
   const HOUR_MS = 3600000;
   const DAY_MS = 86400000;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* مدة الحركة تُقرأ من التوكن في styles.css ليكون هو المصدر الوحيد */
+  const cssTimeMs = (name) => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const value = parseFloat(raw);
+    if (Number.isNaN(value)) return 0;
+    return raw.endsWith('ms') ? value : value * 1000;
+  };
+
+  /* يُقرأ عند الحاجة ليتبع تغيير إعداد النظام والصفحة مفتوحة */
+  const prefersReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const entriesEl = document.getElementById('entries');
   const composer = document.getElementById('composer');
   const composerTitle = document.getElementById('composer-title');
@@ -57,7 +66,9 @@
   const applyTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
     if (themeColorMeta) {
-      themeColorMeta.content = theme === 'dark' ? '#1e1e1b' : '#e4e2da';
+      /* لون شريط التبويب يتبع توكن الخلفية في الوضع المفعّل */
+      themeColorMeta.content = getComputedStyle(document.documentElement)
+        .getPropertyValue('--bg').trim();
     }
     const isDark = theme === 'dark';
     themeToggle.setAttribute('aria-label', isDark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
@@ -300,7 +311,7 @@
     if (!entryEl) return;
     entryEl.classList.add('is-leaving');
     // مع تقليل الحركة تنتهي الحركة فوراً، فلا داعي للانتظار
-    const waitMs = prefersReducedMotion ? 0 : DELETE_ANIMATION_MS;
+    const waitMs = prefersReducedMotion() ? 0 : cssTimeMs('--delete-duration');
     setTimeout(() => {
       const sorted = [...visibleNotes()].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       const removedIdx = sorted.findIndex(n => n.id === id);
