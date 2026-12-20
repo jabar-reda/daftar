@@ -35,7 +35,7 @@ jobs:
 
       - name: تثبيت أدوات البناء
         working-directory: apk
-        run: npm install
+        run: npm ci
 
       - name: تجهيز ملفات الموقع
         run: |
@@ -45,11 +45,11 @@ jobs:
 
       - name: توليد مشروع أندرويد
         working-directory: apk
-        run: npx cap add android
+        run: npm exec -- cap add android
 
       - name: توليد أيقونات أندرويد من الهوية
         working-directory: apk
-        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#7a2222' --iconBackgroundColorDark '#7a2222' --splashBackgroundColor '#e4e2da' --splashBackgroundColorDark '#e4e2da'
+        run: npm exec -- @capacitor/assets generate --android --iconBackgroundColor '#7a2222' --iconBackgroundColorDark '#7a2222' --splashBackgroundColor '#e4e2da' --splashBackgroundColorDark '#e4e2da'
 
       - name: مفتاح التوقيع (محفوظ أو جديد)
         run: |
