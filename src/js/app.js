@@ -243,65 +243,66 @@
 
     const sorted = [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     entriesEl.innerHTML = sorted.map(renderEntry).join('');
-    // innerHTML يمحو مستمعي الأحداث القديمة، لذا تُربط الأزرار من جديد بعد كل رسم
-    bindEntryEvents();
   };
 
-  const bindEntryEvents = () => {
-    entriesEl.querySelectorAll('.entry').forEach(el => {
-      const id = el.dataset.id;
-
-      const editBtn = el.querySelector('.act-edit');
-      if (editBtn) {
-        editBtn.addEventListener('click', () => {
-          editingId = id;
-          render();
-          const input = entriesEl.querySelector(`.entry[data-id="${id}"] .edit-title`);
-          if (input) input.focus();
-        });
-      }
-
-      const delBtn = el.querySelector('.act-delete');
-      if (delBtn) {
-        delBtn.addEventListener('click', () => {
-          pendingDeleteId = id;
-          confirmDialog.showModal();
-          confirmDeleteBtn.focus();
-        });
-      }
-
-      const form = el.querySelector('.entry-form');
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const newTitle = form.querySelector('.edit-title').value.trim();
-          const newBody = form.querySelector('.edit-body').value.trim();
-          if (!newTitle && !newBody) {
-            announce('الملاحظة فارغة، أضف نصاً أو عنواناً');
-            return;
-          }
-          const idx = notes.findIndex(n => n.id === id);
-          if (idx !== -1) {
-            notes[idx].title = newTitle;
-            notes[idx].body = newBody;
-            save();
-          }
-          editingId = null;
-          render();
-          const savedEditBtn = entriesEl.querySelector(`.entry[data-id="${id}"] .act-edit`);
-          if (savedEditBtn) savedEditBtn.focus();
-          announce('حُفظت التعديلات');
-        });
-
-        form.querySelector('.cancel').addEventListener('click', () => {
-          editingId = null;
-          render();
-          const restoredEditBtn = entriesEl.querySelector(`.entry[data-id="${id}"] .act-edit`);
-          if (restoredEditBtn) restoredEditBtn.focus();
-        });
-      }
-    });
+  const startEdit = (id) => {
+    editingId = id;
+    render();
+    const input = entriesEl.querySelector(`.entry[data-id="${id}"] .edit-title`);
+    if (input) input.focus();
   };
+
+  const cancelEdit = (id) => {
+    editingId = null;
+    render();
+    const restoredEditBtn = entriesEl.querySelector(`.entry[data-id="${id}"] .act-edit`);
+    if (restoredEditBtn) restoredEditBtn.focus();
+  };
+
+  const saveEdit = (form, id) => {
+    const newTitle = form.querySelector('.edit-title').value.trim();
+    const newBody = form.querySelector('.edit-body').value.trim();
+    if (!newTitle && !newBody) {
+      announce('الملاحظة فارغة، أضف نصاً أو عنواناً');
+      return;
+    }
+    const idx = notes.findIndex(n => n.id === id);
+    if (idx !== -1) {
+      notes[idx].title = newTitle;
+      notes[idx].body = newBody;
+      save();
+    }
+    editingId = null;
+    render();
+    const savedEditBtn = entriesEl.querySelector(`.entry[data-id="${id}"] .act-edit`);
+    if (savedEditBtn) savedEditBtn.focus();
+    announce('حُفظت التعديلات');
+  };
+
+  const requestDelete = (id) => {
+    pendingDeleteId = id;
+    confirmDialog.showModal();
+    confirmDeleteBtn.focus();
+  };
+
+  // مستمعان على الحاوية ينجوان من innerHTML، بدل ربط مستمع بكل زر في كل رسم
+  entriesEl.addEventListener('click', (e) => {
+    const action = e.target.closest('.act-edit, .act-delete, .cancel');
+    if (!action || !entriesEl.contains(action)) return;
+    const entryEl = action.closest('.entry');
+    if (!entryEl) return;
+    const id = entryEl.dataset.id;
+    if (action.classList.contains('act-edit')) startEdit(id);
+    else if (action.classList.contains('act-delete')) requestDelete(id);
+    else cancelEdit(id);
+  });
+
+  entriesEl.addEventListener('submit', (e) => {
+    const form = e.target.closest('.entry-form');
+    if (!form) return;
+    e.preventDefault();
+    saveEdit(form, form.closest('.entry').dataset.id);
+  });
 
   // حوار تأكيد الحذف: زر الحذف في القيد يفتحه، وزر «حذف» فيه يكمل العملية
   confirmDeleteBtn.addEventListener('click', () => {
