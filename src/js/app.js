@@ -194,6 +194,10 @@
     );
   };
 
+  /* ترتيب العرض وحساب التركيز بعد الحذف يستخدمان نفس القائمة */
+  const sortedVisibleNotes = () =>
+    [...visibleNotes()].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
   const renderEntry = (note) => {
     const isEditing = editingId === note.id;
     const hasTitle = note.title && note.title.trim();
@@ -227,7 +231,7 @@
   };
 
   const render = () => {
-    const list = visibleNotes();
+    const list = sortedVisibleNotes();
 
     if (list.length === 0) {
       const msg = notes.length === 0
@@ -241,8 +245,7 @@
       return;
     }
 
-    const sorted = [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    entriesEl.innerHTML = sorted.map(renderEntry).join('');
+    entriesEl.innerHTML = list.map(renderEntry).join('');
   };
 
   const startEdit = (id) => {
@@ -314,7 +317,7 @@
     // مع تقليل الحركة تنتهي الحركة فوراً، فلا داعي للانتظار
     const waitMs = prefersReducedMotion() ? 0 : cssTimeMs('--delete-duration');
     setTimeout(() => {
-      const sorted = [...visibleNotes()].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const sorted = sortedVisibleNotes();
       const removedIdx = sorted.findIndex(n => n.id === id);
       const nextFocusId = sorted[removedIdx + 1]?.id || sorted[removedIdx - 1]?.id || null;
 
