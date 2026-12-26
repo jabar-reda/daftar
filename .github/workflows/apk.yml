@@ -1,7 +1,7 @@
 name: بناء APK
 
 # يدوي فقط: زر Run workflow في تبويب Actions
-# إصدار تجريبي: الناتج الوحيد ARTIFACT، بلا GitHub Release ولا نشر
+# الناتج: ملف APK كـ Artifact من Actions
 on:
   workflow_dispatch:
     inputs:
