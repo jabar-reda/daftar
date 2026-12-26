@@ -86,13 +86,14 @@ daftar/
 │  ├─ fonts/         ملفات الخطوط الثمانية (Amiri وAref Ruqaa)
 │  └─ icons/         أيقونة الموقع (SVG وICO)
 ├─ apk/           أدوات بناء APK في GitHub Actions وأيقونة الهوية
-├─ README.md      هذا الملف
-├─ CONTRIBUTING.md كيف تساهم
-├─ AGENTS.md      قواعد العمل على المشروع للوكلاء والمحررين
+├─ README.md        هذا الملف
+├─ CONTRIBUTING.md   كيف تساهم
+├─ AGENTS.md         قواعد العمل على المشروع للوكلاء والمحررين
+├─ CHANGELOG.md      سجل التغييرات
 ├─ .github/
 │  ├─ workflows/apk.yml  بناء APK يدوي
 │  └─ SECURITY.md  سياسة الأمان
-└─ LICENSE        رخصة MIT
+└─ LICENSE          رخصة MIT
 ```
 
 ## للمطوّرين
